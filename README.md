@@ -20,8 +20,9 @@ Prompt a user can paste into their AI:
 ```text
 I'm getting periodic crackles/dropouts on my Windows laptop whenever I use an external USB audio interface. Please open https://github.com/boplmusic/audiolock and read AI_INSTALL.md. Follow it step by step to:
 1. Inspect my Windows laptop for the usual live-audio culprits (CPU C-states, USB selective suspend, PCIe ASPM, and vendor polling/bloat services like Razer Synapse/Game Manager/Central, Killer Networking, Intel XTU/Dynamic Tuning, or Dell/Alienware services).
-2. Build and install the lightweight standalone AudioLock tray app from src/AudioLock.cs using Windows' built-in .NET compiler (install.ps1), with Desktop and Startup shortcuts.
-3. Turn Live Mode on, verify CPU C-states are disabled on AC and the polling services are stopped, and keep everything easily reversible when I'm not playing audio.
+2. Detect (or ask me to select) the exact external USB sound card / audio interface I am using. Tailor AudioLock's device monitoring, sample-rate check, and USB port/controller checks to that specific interface. If needed, modify src/AudioLock.cs for that interface's device name, VID/PID, endpoints, or target sample rate before compiling.
+3. Build and install the lightweight standalone AudioLock tray app from src/AudioLock.cs using Windows' built-in .NET compiler (install.ps1), with Desktop and Startup shortcuts. If you customized the source for my interface, compile from the local repo so those changes are included.
+4. Turn Live Mode on, verify CPU C-states are disabled on AC and the polling services are stopped, and keep everything easily reversible when I'm not playing audio.
 ```
 
 ---

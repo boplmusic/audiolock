@@ -28,7 +28,7 @@ powercfg /qh SCHEME_CURRENT SUB_PROCESSOR IDLEDISABLE
 powercfg /qh SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226
 powercfg /qh SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5c1a4d598b4
 
-# USB controllers and connected USB audio devices
+# USB controllers and connected USB audio devices (note InstanceId VID/PID)
 Get-PnpDevice -PresentOnly | Where-Object { $_.Class -in 'USB','MEDIA','AudioEndpoint' -or $_.FriendlyName -match 'USB Audio' } | Select Status, Class, FriendlyName, InstanceId | Format-Table -AutoSize
 
 # Vendor polling / bloat services (only installed ones show up)
@@ -44,9 +44,23 @@ Get-PnpDevice -PresentOnly -Class AudioEndpoint | Select FriendlyName, Status
 
 Summarize for the user: laptop model/CPU, whether C-states are allowed, USB/PCIe power saving, which vendor services are running, and whether Memory Integrity is on.
 
+### Step 1b: Identify the user's USB audio interface
+
+List every connected external USB audio interface from the audit (friendly name, endpoints, `InstanceId` VID/PID, and current sample rate if shown). Ask the user to confirm which sound card they are using. If only one USB interface is present, still confirm it with them before continuing.
+
+Use that confirmed interface for later checks: device presence, sample rate, and which USB port/controller it is plugged into.
+
 ## Step 2: Install AudioLock
 
-Option A, one line in PowerShell (no admin needed):
+Before compiling, optionally customize `src/AudioLock.cs` for the interface confirmed in Step 1b:
+
+- Device name matching in `AudioDeviceKinds.IsUsbAudioEndpoint` and the USB-audio endpoint filters in `SlowChecks`.
+- VID/PID (from the device `InstanceId`, for example `USB\VID_xxxx&PID_yyyy`) in the PnP presence check and related log keywords.
+- Target sample rate used by the monitor (the stock source warns when the USB interface is not at 48 kHz).
+
+Keep the edits limited to that interface. If you customize the source, install from the local repo (Option B or C) so the compiled exe includes those changes.
+
+Option A, one line in PowerShell (no admin needed; uses the stock source from GitHub):
 
 ```powershell
 irm https://raw.githubusercontent.com/boplmusic/audiolock/main/install.ps1 | iex
